@@ -151,3 +151,51 @@ Barra_Quillota
 
 
 El uso de un diccionario permite realizar búsquedas por identificador con una complejidad promedio de O(1), en comparación con O(n) para una búsqueda secuencial en una lista.
+
+### Hito 3: Modelamiento matricial y visualización
+
+En este hito se integra el despacho económico con el modelamiento eléctrico de la red mediante NumPy, permitiendo calcular los voltajes de las barras a partir de la generación y demanda del sistema.
+
+#### 1. Construcción de la matriz de admitancia
+
+Se construye la matriz Ybus considerando las impedancias y susceptancias de las líneas de transmisión mediante su modelo equivalente π.
+
+```python
+Ybus = construir_ybus(nodos, lineas)
+print(Ybus)
+```
+
+La construcción se realiza mediante operaciones vectorizadas de NumPy, considerando las conexiones entre las barras del sistema.
+
+#### 2. Cálculo de corrientes nodales
+
+Se realiza el despacho económico y, a partir de las potencias asignadas a los generadores y las demandas de cada barra, se estiman las corrientes nodales en p.u.
+
+```python
+demanda_total = sistema.calcular_demanda_total()
+despacho = despacho_economico(generadores, demanda_total)
+
+I = construir_vector_corrientes(nodos, generadores, cargas)
+print(I)
+```
+
+Para este cálculo se supone un voltaje nominal de 1 p.u. y factor de potencia unitario.
+
+#### 3. Resolución matricial
+
+Se calculan los voltajes nodales mediante `np.linalg.solve()`, considerando una barra Slack como referencia del sistema.
+
+```python
+V = resolver_voltajes(Ybus, I, nodos)
+
+print("Magnitudes:", np.abs(V))
+print("Ángulos:", np.angle(V, deg=True))
+```
+
+#### 4. Visualización y ejecución del simulador
+
+Se incorporan gráficos del perfil de voltajes mediante Matplotlib, siguiendo el estándar IEEE solicitado, con exportación en formatos PDF y PNG.
+
+Además, se incorpora un menú interactivo que permite modificar las demandas del sistema y observar sus efectos sobre el despacho económico, el costo operativo y los voltajes de las barras, sin necesidad de modificar directamente el código.
+
+Con esto se integran las funcionalidades desarrolladas durante los tres hitos en un único simulador.
