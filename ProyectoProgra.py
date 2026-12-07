@@ -781,6 +781,23 @@ def simular_sistema(
     print("Cantidad de cargas:", len(cargas))
     print("Cantidad de líneas:", len(lineas))
 
+    print("\nGeneradores del sistema:")
+
+    for g in generadores:
+        print(
+            f"{g.id_equipo} - Barra {g.get_nodo_conectado()} | "
+            f"Pmax: {g.get_potencia_max()} MW | "
+            f"Costo: {g.get_costo_op()} $/MWh"
+        )
+
+        print("\nCargas del sistema:")
+
+    for c in cargas:
+        print(
+            f"{c.id_equipo} - Barra {c.get_nodo()} | "
+            f"Demanda: {c.get_demanda()} MW"
+        )
+
     # Calcular la demanda y capacidad de generación.
     demanda_mw = sistema.calcular_demanda_total()
 
