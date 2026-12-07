@@ -1,9 +1,3 @@
-#!/usr/bin/env python
-# coding: utf-8
-
-# In[27]:
-
-
 # Vicente Flores y Paulina Collao
 # Sistemas de potencia - Programación avanzada.
 
@@ -13,8 +7,6 @@ import matplotlib.pyplot as plt
 POTENCIA_BASE_MVA = 100.0
 VOLTAJE_NOMINAL_PU = 1.0 + 0j
 
-
-# In[25]:
 
 
 class ElementoRed:
@@ -221,8 +213,6 @@ class Carga(ElementoRed):
         return self.__nodo
 
 
-# In[ ]:
-
 
 class Nodo(ElementoRed):
     """Representa una barra del sistema de potencia."""
@@ -273,7 +263,6 @@ class Nodo(ElementoRed):
         self.__voltaje = voltaje
 
 
-# In[ ]:
 
 
 # Clase gestora
@@ -404,35 +393,7 @@ class SistemaPotencia:
         return self._obtener_elementos(LineaTransmision)
 
 
-# In[5]:
-
-
-g1 = Generador(
-    id_equipo="G1",
-    potencia=100,
-    potencia_max=150,
-    costo_op=25
-)
-
-c1 = Carga(
-    id_equipo="C1",
-    demanda=80)
-
-
-# In[6]:
-
-
-print(g1.get_potencia()) 
-print(g1.get_costo_op())
-print(c1.get_demanda())
-
-
-# Hito 2
-
-# 1) Ordenamiento
-
-# In[ ]:
-
+#HITO 2
 
 def merge_sort_generadores(generadores):
     """Ordena los generadores de menor a mayor costo operativo.
@@ -478,41 +439,8 @@ def merge_sort_generadores(generadores):
     return ordenados
 
 
-# In[8]:
-
-
-g1 = Generador(
-    id_equipo="G1",
-    potencia=0,
-    potencia_max=60,
-    costo_op=35
-)
-
-g2 = Generador(
-    id_equipo="G2",
-    potencia=0,
-    potencia_max=50,
-    costo_op=20
-)
-
-g3 = Generador(
-    id_equipo="G3",
-    potencia=0,
-    potencia_max=40,
-    costo_op=28
-)
-
-generadores = [g1, g2, g3]
-ordenados = merge_sort_generadores(generadores)
-
-for generador in ordenados:
-    print(generador.id_equipo, generador.get_costo_op())
-
 
 # 2) Despacho económico uninodal
-
-# In[31]:
-
 
 def despacho_economico(generadores, demanda):
     """Devuelve la potencia despachada por cada generador, en MW.
@@ -549,60 +477,10 @@ def despacho_economico(generadores, demanda):
     return despacho
 
 
-# In[ ]:
-
-
-# Definir la carga y obtener la demanda en MW.
-c1 = Carga(
-    id_equipo="C1",
-    demanda=80
-)
-demanda = c1.get_demanda()
-
-
-# In[ ]:
-
-
-# Calcular cuántos MW debe entregar cada generador.
-potencia_a_despachar = despacho_economico(generadores, demanda)
-
-# Mostrar el despacho en el orden en que se asignó la potencia.
-for id_generador, potencia in potencia_a_despachar.items():
-    print(f"{id_generador}: {potencia} MW")
-
-# Calcular el costo total: potencia [MW] por costo unitario [$/MWh].
-costo_total = 0
-for generador in generadores:
-    costo_total += generador.get_potencia() * generador.get_costo_op()
-
-potencia_total = sum(potencia_a_despachar.values())
-
-print(f"Potencia total despachada: {potencia_total} MW")
-print(f"Demanda sin atender: {demanda - potencia_total} MW")
-print(f"Costo total: {costo_total} $/h")
-
-
-# 3) Tablas Hash
-
-# In[32]:
-
-
-sistema = SistemaPotencia()
-
-# Registrar dos barras con identificadores únicos.
-sistema.agregar_elemento(Nodo("Barra_Quillota"))
-sistema.agregar_elemento(Nodo("Barra_Centro"))
-
-# Buscar una barra por su id y mostrar el nombre del objeto recuperado.
-barra = sistema.buscar_elemento_por_id("Barra_Quillota")
-print(barra.id_equipo)  # Barra_Quillota
-
 
 # Hito 3
 
 # Modelamiento matricial
-
-# In[ ]:
 
 
 import numpy as np
@@ -679,9 +557,6 @@ def construir_ybus(nodos, lineas):
 
 # Resolución sin bucles
 
-# In[ ]:
-
-
 def resolver_voltajes(Ybus, I, nodos):
     """Resuelve los voltajes nodales considerando una
     barra Slack mediante algebra matricial vectorizada.
@@ -727,8 +602,6 @@ def resolver_voltajes(Ybus, I, nodos):
 
     return V
 
-
-# In[36]:
 
 
 def construir_vector_corrientes(
@@ -796,117 +669,6 @@ def construir_vector_corrientes(
     return I
 
 
-# Crear un Sistema Eléctrico
-
-# In[37]:
-
-
-# Crear sistema de potencia
-sistema = SistemaPotencia()
-
-# Barras
-b1 = Nodo("B1", voltaje=1.0 + 0j, slack=True)
-b2 = Nodo("B2")
-b3 = Nodo("B3")
-
-# Generadores
-g1 = Generador("G1", 0, 100, 30, "B1")
-g2 = Generador("G2", 0, 80, 20, "B2")
-
-# Cargas
-c1 = Carga("C1", 40, "B2")
-c2 = Carga("C2", 60, "B3")
-
-# Líneas de transmisión
-l12 = LineaTransmision(
-    "L12", 0, 1.5, 0.02 + 0.10j,
-    "B1", "B2", 0.02
-)
-
-l13 = LineaTransmision(
-    "L13", 0, 1.5, 0.04 + 0.20j,
-    "B1", "B3", 0.01
-)
-
-l23 = LineaTransmision(
-    "L23", 0, 1.5, 0.03 + 0.15j,
-    "B2", "B3", 0.02
-)
-
-# Registrar todos los elementos
-for elemento in [b1, b2, b3, g1, g2, c1, c2,
-                 l12, l13, l23]:
-    sistema.agregar_elemento(elemento)
-
-
-# In[38]:
-
-
-nodos = sistema.get_nodos()
-generadores = sistema.get_generadores()
-cargas = sistema.get_cargas()
-lineas = sistema.get_lineas()
-
-print("Cantidad de barras:", len(nodos))
-print("Cantidad de generadores:", len(generadores))
-print("Cantidad de cargas:", len(cargas))
-print("Cantidad de líneas:", len(lineas))
-
-
-# Ejecutar el despacho económico
-
-# In[39]:
-
-
-demanda = sistema.calcular_demanda_total()
-
-despacho = despacho_economico(generadores, demanda)
-
-print("Demanda total:", demanda, "MW")
-print("Despacho:", despacho)
-print("Costo total:", sistema.calcular_costo_total(), "$/h")
-
-
-# Matriz Y_bus
-
-# In[40]:
-
-
-Ybus = construir_ybus(nodos, lineas)
-
-print("Matriz de admitancia nodal:")
-print(np.round(Ybus, 4))
-
-
-# In[41]:
-
-
-I = construir_vector_corrientes(
-    nodos, generadores, cargas
-)
-
-print("Corrientes inyectadas [p.u.]:")
-print(I)
-
-
-# In[42]:
-
-
-V = resolver_voltajes(Ybus, I, nodos)
-
-print("Voltajes complejos [p.u.]:")
-print(np.round(V, 4))
-
-print("Magnitudes [p.u.]:")
-print(np.round(np.abs(V), 4))
-
-print("Ángulos [grados]:")
-print(np.round(np.angle(V, deg=True), 4))
-
-
-# Gráfico de voltajes obtenidos
-
-# In[43]:
 
 
 def graficar_voltajes(nodos, V):
@@ -959,8 +721,157 @@ def graficar_voltajes(nodos, V):
     plt.show()
 
 
-# In[23]:
+#MENU
+
+def simular_sistema(
+    demanda_b2_mw: float,
+    demanda_b3_mw: float
+) -> None:
+    """Ejecuta la simulación del sistema de potencia.
+
+    Args:
+        demanda_b2_mw (float): Demanda de la barra B2 en MW.
+        demanda_b3_mw (float): Demanda de la barra B3 en MW.
+    """
+    sistema = SistemaPotencia()
+
+    # Barras del sistema.
+    b1 = Nodo("B1", voltaje=VOLTAJE_NOMINAL_PU, slack=True)
+    b2 = Nodo("B2")
+    b3 = Nodo("B3")
+
+    # Generadores.
+    g1 = Generador("G1", 0, 100, 30, "B1")
+    g2 = Generador("G2", 0, 80, 20, "B2")
+
+    # Cargas del sistema.
+    c1 = Carga("C1", demanda_b2_mw, "B2")
+    c2 = Carga("C2", demanda_b3_mw, "B3")
+
+    # Líneas de transmisión.
+    l12 = LineaTransmision(
+        "L12", 0, 1.5, 0.02 + 0.10j,
+        "B1", "B2", 0.02
+    )
+
+    l13 = LineaTransmision(
+        "L13", 0, 1.5, 0.04 + 0.20j,
+        "B1", "B3", 0.01
+    )
+
+    l23 = LineaTransmision(
+        "L23", 0, 1.5, 0.03 + 0.15j,
+        "B2", "B3", 0.02
+    )
+
+    # Registrar todos los elementos.
+    for elemento in [
+        b1, b2, b3, g1, g2, c1, c2, l12, l13, l23
+    ]:
+        sistema.agregar_elemento(elemento)
+
+    nodos = sistema.get_nodos()
+    generadores = sistema.get_generadores()
+    cargas = sistema.get_cargas()
+    lineas = sistema.get_lineas()
+
+    print("\n--- CARACTERÍSTICAS DEL SISTEMA ---")
+    print("Cantidad de barras:", len(nodos))
+    print("Cantidad de generadores:", len(generadores))
+    print("Cantidad de cargas:", len(cargas))
+    print("Cantidad de líneas:", len(lineas))
+
+    # Calcular la demanda y capacidad de generación.
+    demanda_mw = sistema.calcular_demanda_total()
+
+    capacidad_mw = sum(
+        generador.get_potencia_max()
+        for generador in generadores
+    )
+
+    # Verificar la factibilidad del despacho
+    if demanda_mw > capacidad_mw:
+        print("\nError: Capacidad de generación insuficiente.")
+        print("Demanda total:", demanda_mw, "MW")
+        print("Capacidad máxima:", capacidad_mw, "MW")
+        return
+
+    # Despacho económico
+    despacho = despacho_economico(generadores, demanda_mw)
+
+    print("\n--- DESPACHO ECONÓMICO ---")
+    print("Demanda total:", demanda_mw, "MW")
+
+    for id_generador, potencia_mw in despacho.items():
+        print(f"{id_generador}: {potencia_mw:.2f} MW")
+
+    print("Costo total:", sistema.calcular_costo_total(), "$/h")
+
+    # Construcción de la matriz Ybus.
+    ybus = construir_ybus(nodos, lineas)
+
+    print("\n--- MATRIZ DE ADMITANCIA ---")
+    print(np.round(ybus, 4))
+
+    # Construcción del vector de corrientes.
+    i_nodal_pu = construir_vector_corrientes(
+        nodos, generadores, cargas
+    )
+
+    print("\n--- CORRIENTES ESTIMADAS [p.u.] ---")
+    print(np.round(i_nodal_pu, 4))
+
+    # Resolución de los voltajes nodales.
+    v_nodal_pu = resolver_voltajes(ybus, i_nodal_pu, nodos)
+
+    print("\n--- VOLTAJES CALCULADOS ---")
+
+    for nodo, voltaje_pu in zip(nodos, v_nodal_pu):
+        magnitud_pu = np.abs(voltaje_pu)
+        angulo_deg = np.angle(voltaje_pu, deg=True)
+
+        print(
+            f"{nodo.id_equipo}: "
+            f"{magnitud_pu:.4f} p.u. | "
+            f"Ángulo: {angulo_deg:.4f}°"
+        )
+
+    # Graficar y exportar el perfil de voltajes.
+    graficar_voltajes(nodos, v_nodal_pu)
 
 
-graficar_voltajes(nodos, V)
+def menu_principal() -> None:
+    """Permite seleccionar el caso de simulación."""
 
+    while True:
+        print("\nSimulador de sistemas de potencia")
+        print("1. Caso base")
+        print("2. Modificar demanda")
+        print("3. Salir")
+
+        opcion = input("Ingrese una opción: ")
+
+        if opcion == "1":
+            simular_sistema(40, 60)
+
+        elif opcion == "2":
+            try:
+                demanda_b2 = float(input("Demanda B2 [MW]: "))
+                demanda_b3 = float(input("Demanda B3 [MW]: "))
+
+                if demanda_b2 >= 0 and demanda_b3 >= 0:
+                    simular_sistema(demanda_b2, demanda_b3)
+                else:
+                    print("La demanda no puede ser negativa.")
+
+            except ValueError:
+                print("Ingrese un valor numérico.")
+
+        elif opcion == "3":
+            break
+
+        else:
+            print("Opción inválida.")
+
+
+menu_principal()
